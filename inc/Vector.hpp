@@ -14,7 +14,7 @@ public:
   Vector(const std::vector<T> &rhs) : _v(rhs) {}
 
   Vector<T> &operator+=(const Vector<T> &rhs) {
-    if (this->_v.empty() == true || rhs._v.empty()) {
+    if (this->empty() == true || rhs.empty()) {
       throw std::invalid_argument("Vector is empty");
     }
 

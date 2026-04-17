@@ -1,3 +1,4 @@
+#include "Matrix.hpp"
 #include "Vector.hpp"
 #include <iostream>
 
@@ -29,23 +30,40 @@ void printTitle(const std::string &str) {
 
 void runEx00(void) {
   if (g_test) {
-    float u0, u1, v0, v1, scalar;
-    std::cin >> u0 >> u1 >> v0 >> v1 >> scalar;
+    std::string type;
+    std::cin >> type;
 
-    Vector<float> u = {{u0, u1}};
-    Vector<float> v = {{v0, v1}};
-
-    auto uAdd = u;
-    uAdd += v;
-    auto uSub = u;
-    uSub -= v;
-    auto uScl = u;
-    uScl *= scalar;
-
-    std::cout << "add:" << uAdd.toRaw() << "\n";
-    std::cout << "sub:" << uSub.toRaw() << "\n";
-    std::cout << "scl:" << uScl.toRaw() << "\n";
-
+    if (type == "vec") {
+      float u0, u1, v0, v1, scalar;
+      std::cin >> u0 >> u1 >> v0 >> v1 >> scalar;
+      Vector<float> u = {{u0, u1}};
+      Vector<float> v = {{v0, v1}};
+      auto uAdd = u;
+      uAdd += v;
+      auto uSub = u;
+      uSub -= v;
+      auto uScl = u;
+      uScl *= scalar;
+      std::cout << "vec_add:" << uAdd.toRaw() << "\n";
+      std::cout << "vec_sub:" << uSub.toRaw() << "\n";
+      std::cout << "vec_scl:" << uScl.toRaw() << "\n";
+    } else if (type == "mat") {
+      float m00, m01, m10, m11, n00, n01, n10, n11, scalar;
+      std::cin >> m00 >> m01 >> m10 >> m11;
+      std::cin >> n00 >> n01 >> n10 >> n11;
+      std::cin >> scalar;
+      Matrix<float> mu = {{m00, m01}, {m10, m11}};
+      Matrix<float> mv = {{n00, n01}, {n10, n11}};
+      auto mAdd = mu;
+      mAdd += mv;
+      auto mSub = mu;
+      mSub -= mv;
+      auto mScl = mu;
+      mScl *= scalar;
+      std::cout << "mat_add:" << mAdd.toRaw() << "\n";
+      std::cout << "mat_sub:" << mSub.toRaw() << "\n";
+      std::cout << "mat_scl:" << mScl.toRaw() << "\n";
+    }
     return;
   }
 
@@ -79,6 +97,41 @@ void runEx00(void) {
     std::cout << ORANGE << u << RESET;
     std::cout << DIM << "  scalar = 2.0" << RESET << std::endl;
     u *= 2.;
+    std::cout << GREEN << u << RESET;
+    std::cout << std::endl;
+  }
+
+  {
+    Matrix<float> u = {{1., 2.}, {3., 4.}};
+    Matrix<float> v = {{7., 4.}, {-2., 2.}};
+
+    std::cout << BOLD << "── Matrix Add ──────────────────────────" << RESET
+              << std::endl;
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    u += v;
+    std::cout << GREEN << u << RESET;
+    std::cout << std::endl;
+  }
+  {
+    Matrix<float> u = {{1., 2.}, {3., 4.}};
+    Matrix<float> v = {{7., 4.}, {-2., 2.}};
+
+    std::cout << BOLD << "── Matrix Subtract ──────────────────────────"
+              << RESET << std::endl;
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    u -= v;
+    std::cout << GREEN << u << RESET;
+    std::cout << std::endl;
+  }
+  {
+    Matrix<float> u = {{1., 2.}, {3., 4.}};
+    std::cout << BOLD << "── Matrix Scale ────────────────────────" << RESET
+              << std::endl;
+    std::cout << ORANGE << u << RESET;
+    std::cout << DIM << "  scalar = 2.0" << RESET << std::endl;
+    u *= 2;
     std::cout << GREEN << u << RESET;
     std::cout << std::endl;
   }

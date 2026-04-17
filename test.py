@@ -1,6 +1,7 @@
 import subprocess
 import numpy as np
 import argparse
+import json
 
 
 def run_cpp(exercise, stdin):
@@ -10,7 +11,7 @@ def run_cpp(exercise, stdin):
     output = {}
     for line in result.stdout.strip().split("\n"):
         key, val = line.split(":")
-        output[key] = np.array(list(map(float, val.strip("[]").split(","))))
+        output[key] = np.array(json.loads(val))
     return output
 
 
@@ -29,21 +30,42 @@ EX00_CASES = [
     {"u": [-1.0, 5.0], "v": [3.0, -2.0], "scalar": 3.0},
 ]
 
+EX00_MATRIX_CASES = [
+    {"u": [[1.0, 2.0], [3.0, 4.0]], "v": [[7.0, 4.0], [-2.0, 2.0]], "scalar": 2.0},
+    {"u": [[0.0, 0.0], [0.0, 0.0]], "v": [[0.0, 0.0], [0.0, 0.0]], "scalar": 0.0},
+    {"u": [[-1.0, 5.0], [3.0, 2.0]], "v": [[1.0, -5.0], [-3.0, 8.0]], "scalar": 3.0},
+]
+
 
 def test_ex00(verbose):
     print("\n=== Exercise 00 - Add, Subtract, Scale ===")
+
+    print("\n  -- Vectors --")
     for i, case in enumerate(EX00_CASES):
         u = np.array(case["u"])
         v = np.array(case["v"])
         s = case["scalar"]
-
-        stdin = f"{u[0]} {u[1]} {v[0]} {v[1]} {s}"
+        stdin = f"vec {u[0]} {u[1]} {v[0]} {v[1]} {s}"
         cpp = run_cpp("ex00", stdin)
-
         print(f"\n  Case {i + 1}: u={u} v={v} scalar={s}")
-        check("add", cpp["add"], u + v, verbose)
-        check("sub", cpp["sub"], u - v, verbose)
-        check("scale", cpp["scl"], u * s, verbose)
+        check("vec_add", cpp["vec_add"], u + v, verbose)
+        check("vec_sub", cpp["vec_sub"], u - v, verbose)
+        check("vec_scl", cpp["vec_scl"], u * s, verbose)
+
+    print("\n  -- Matrices --")
+    for i, case in enumerate(EX00_MATRIX_CASES):
+        u = np.array(case["u"])
+        v = np.array(case["v"])
+        s = case["scalar"]
+        stdin = (
+            f"mat {u[0][0]} {u[0][1]} {u[1][0]} {u[1][1]} "
+            f"{v[0][0]} {v[0][1]} {v[1][0]} {v[1][1]} {s}"
+        )
+        cpp = run_cpp("ex00", stdin)
+        print(f"\n  Case {i + 1}: u={u.tolist()} v={v.tolist()} scalar={s}")
+        check("mat_add", cpp["mat_add"], u + v, verbose)
+        check("mat_sub", cpp["mat_sub"], u - v, verbose)
+        check("mat_scl", cpp["mat_scl"], u * s, verbose)
 
 
 if __name__ == "__main__":
