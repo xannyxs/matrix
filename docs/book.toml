@@ -1,0 +1,8 @@
+[book]
+authors = ["xannyx"]
+language = "en"
+src = "src"
+title = "Matrix / Linear Algebra"
+
+[output.html]
+mathjax-support = true
