@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <format>
 #include <iostream>
+#include <iterator>
 #include <stdexcept>
 #include <vector>
 
@@ -66,6 +67,7 @@ public:
 
     return *this;
   }
+  Vector<T> &operator*(const T scaler) const { return *this *= scaler; }
 
   T &operator[](std::size_t i) { return this->_v[i]; }
   const T &operator[](std::size_t i) const { return this->_v[i]; }
@@ -89,6 +91,24 @@ public:
     }
 
     return s + "]";
+  }
+
+  static Vector<T> linear_combination(const std::initializer_list<Vector<T>> &u,
+                                      const std::initializer_list<T> coefs) {
+    return std::vector<Vector<T>>(u.begin(), u.end()),
+           std::vector<T>(coefs.begin(), coefs.end());
+  }
+
+  static Vector<T> linear_combination(const std::vector<Vector<T>> &u,
+                                      const std::vector<T> &coefs) {
+    Vector<T> result;
+    for (std::size_t i = 0; i < u.size(); i += 1) {
+      auto tmp = u[i];
+      tmp *= coefs[i];
+      result += tmp;
+    }
+
+    return result;
   }
 
 private:

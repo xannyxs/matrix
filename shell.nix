@@ -12,5 +12,7 @@ pkgs.mkShell {
 
     python313
     python313Packages.numpy
+
+    mdbook
   ];
 }

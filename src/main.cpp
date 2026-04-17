@@ -137,6 +137,59 @@ void runEx00(void) {
   }
 }
 
+void runEx01(void) {
+  if (g_test) {
+    std::size_t numVecs, dim;
+    std::cin >> numVecs >> dim;
+
+    std::vector<Vector<float>> vecs;
+    for (std::size_t i = 0; i < numVecs; i++) {
+      std::vector<float> vals(dim);
+      for (std::size_t j = 0; j < dim; j++) {
+        std::cin >> vals[j];
+      }
+
+      vecs.push_back(Vector<float>(vals));
+    }
+
+    std::vector<float> coefs(numVecs);
+    for (std::size_t i = 0; i < numVecs; i++) {
+      std::cin >> coefs[i];
+    }
+
+    auto result = Vector<float>::linear_combination(vecs, coefs);
+    std::cout << "lc:" << result.toRaw() << "\n";
+    return;
+  }
+
+  printTitle("Exercise 01 - Linear Combination");
+  {
+    Vector<float> e1 = {{1., 0., 0.}};
+    Vector<float> e2 = {{0., 1., 0.}};
+    Vector<float> e3 = {{0., 0., 1.}};
+    std::cout << BOLD << "── Linear Combination (e1, e2, e3) ────" << RESET
+              << std::endl;
+    std::cout << ORANGE << e1 << RESET;
+    std::cout << ORANGE << e2 << RESET;
+    std::cout << ORANGE << e3 << RESET;
+    auto result =
+        Vector<float>::linear_combination({e1, e2, e3}, {10., -2., 0.5});
+    std::cout << GREEN << result << RESET;
+    std::cout << std::endl;
+  }
+  {
+    Vector<float> v1 = {{1., 2., 3.}};
+    Vector<float> v2 = {{0., 10., -100.}};
+    std::cout << BOLD << "── Linear Combination (v1, v2) ─────────" << RESET
+              << std::endl;
+    std::cout << ORANGE << v1 << RESET;
+    std::cout << ORANGE << v2 << RESET;
+    auto result = Vector<float>::linear_combination({v1, v2}, {10., -2.});
+    std::cout << GREEN << result << RESET;
+    std::cout << std::endl;
+  }
+}
+
 int main(int argc, char *argv[]) {
   if (argc < 2) {
     std::cout << "Usage: ./matrix <exercise>" << std::endl;
@@ -147,6 +200,7 @@ int main(int argc, char *argv[]) {
 
   const std::pair<std::string, FnPtr> exercises[] = {
       {"ex00", runEx00},
+      {"ex01", runEx01},
       {"", nullptr},
   };
 
