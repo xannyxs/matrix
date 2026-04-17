@@ -9,5 +9,8 @@ pkgs.mkShell {
     clang
     clang-tools
     bear
+
+    python313
+    python313Packages.numpy
   ];
 }

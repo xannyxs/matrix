@@ -10,12 +10,13 @@
 
 using FnPtr = void (*)();
 
+bool g_test = false;
+
 void printTitle(const std::string &str) {
   const int width = 38;
   int padding = width - (int)str.size();
   int left = padding / 2;
   int right = padding - left;
-
   std::cout << std::endl;
   std::cout << BOLD << CYAN << "╔══════════════════════════════════════╗"
             << RESET << std::endl;
@@ -27,40 +28,58 @@ void printTitle(const std::string &str) {
 }
 
 void runEx00(void) {
-  printTitle("Exercise 00 - Add, Subtract, Scale");
+  if (g_test) {
+    float u0, u1, v0, v1, scalar;
+    std::cin >> u0 >> u1 >> v0 >> v1 >> scalar;
 
+    Vector<float> u = {{u0, u1}};
+    Vector<float> v = {{v0, v1}};
+
+    auto uAdd = u;
+    uAdd += v;
+    auto uSub = u;
+    uSub -= v;
+    auto uScl = u;
+    uScl *= scalar;
+
+    std::cout << "add:" << uAdd.toRaw() << "\n";
+    std::cout << "sub:" << uSub.toRaw() << "\n";
+    std::cout << "scl:" << uScl.toRaw() << "\n";
+
+    return;
+  }
+
+  printTitle("Exercise 00 - Add, Subtract, Scale");
   {
     Vector<float> u = {{2., 3.}};
     Vector<float> v = {{5., 7.}};
     std::cout << BOLD << "── Vector Add ──────────────────────────" << RESET
               << std::endl;
-    std::cout << ORANGE << "  u = " << u << RESET;
-    std::cout << ORANGE << "  v = " << v << RESET;
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
     u += v;
-    std::cout << GREEN << "  u + v = " << u << RESET;
+    std::cout << GREEN << u << RESET;
     std::cout << std::endl;
   }
-
   {
     Vector<float> u = {{2., 3.}};
     Vector<float> v = {{5., 7.}};
     std::cout << BOLD << "── Vector Sub ──────────────────────────" << RESET
               << std::endl;
-    std::cout << ORANGE << "  u = " << u << RESET;
-    std::cout << ORANGE << "  v = " << v << RESET;
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
     u -= v;
-    std::cout << GREEN << "  u - v = " << u << RESET;
+    std::cout << GREEN << u << RESET;
     std::cout << std::endl;
   }
-
   {
     Vector<float> u = {{2., 3.}};
     std::cout << BOLD << "── Vector Scale ────────────────────────" << RESET
               << std::endl;
-    std::cout << ORANGE << "  u = " << u << RESET;
+    std::cout << ORANGE << u << RESET;
     std::cout << DIM << "  scalar = 2.0" << RESET << std::endl;
     u *= 2.;
-    std::cout << GREEN << "  u * 2 = " << u << RESET;
+    std::cout << GREEN << u << RESET;
     std::cout << std::endl;
   }
 }
@@ -70,25 +89,20 @@ int main(int argc, char *argv[]) {
     std::cout << "Usage: ./matrix <exercise>" << std::endl;
     return 1;
   }
-
   std::string arg = argv[1];
+  g_test = argc > 2 && std::string(argv[2]) == "--test";
+
   const std::pair<std::string, FnPtr> exercises[] = {
-      {"ex00", runEx00}, {"ex01", runEx00}, {"ex02", runEx00},
-      {"ex03", runEx00}, {"ex04", runEx00}, {"ex05", runEx00},
-      {"ex06", runEx00}, {"ex07", runEx00}, {"ex08", runEx00},
+      {"ex00", runEx00},
       {"", nullptr},
   };
 
-  for (int i = 0; exercises[i].second != nullptr; i += 1) {
+  for (int i = 0; exercises[i].second != nullptr; i++) {
     if (exercises[i].first == arg) {
       exercises[i].second();
       return 0;
     }
   }
-
   std::cout << "Unknown exercise: " << arg << std::endl;
   return 1;
 }
-
-// Can you now add a possiblilty to add a Matrix or Vector manually so we can
-// pass  it from  python3 Numpy . Or do have a better suggesions
