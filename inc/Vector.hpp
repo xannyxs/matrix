@@ -1,10 +1,12 @@
 #pragma once
 
+#include <cmath>
 #include <cstddef>
+#include <cstdlib>
 #include <format>
 #include <iostream>
-#include <iterator>
 #include <stdexcept>
+#include <type_traits>
 #include <vector>
 
 template <class T> class Vector {
@@ -67,7 +69,14 @@ public:
 
     return *this;
   }
-  Vector<T> &operator*(const T scaler) const { return *this *= scaler; }
+  Vector<T> operator*(const T scaler) const {
+    Vector<T> result = *this;
+    result *= scaler;
+    return result;
+  }
+  friend Vector<T> operator*(T scalar, Vector<T> const &v) {
+    return v * scalar;
+  }
 
   T &operator[](std::size_t i) { return this->_v[i]; }
   const T &operator[](std::size_t i) const { return this->_v[i]; }
@@ -106,6 +115,57 @@ public:
       auto tmp = u[i];
       tmp *= coefs[i];
       result += tmp;
+    }
+
+    return result;
+  }
+
+  T dot(Vector<T> v) {
+    Vector<T> u = *this;
+    if (u.size() != v.size()) {
+      throw std::length_error("Vectors should be the same length");
+    }
+
+    T result = T(0);
+    for (std::size_t i = 0; i < u.size(); i += 1) {
+      result = std::fma(u[i], v[i], result);
+    }
+
+    return result;
+  }
+
+  T norm_1(void) {
+    if (this->empty()) {
+      throw std::invalid_argument("Vector is empty");
+    }
+
+    T result = T(0);
+    for (const auto &it : this->_v) {
+      result += std::abs(it);
+    }
+
+    return result;
+  }
+  T norm(void) {
+    if (this->empty()) {
+      throw std::invalid_argument("Vector is empty");
+    }
+
+    T result = T(0);
+    for (const auto &it : this->_v) {
+      result = std::fma(it, it, result);
+    }
+
+    return std::pow(result, 0.5);
+  }
+  T norm_inf(void) {
+    if (this->empty()) {
+      throw std::invalid_argument("Vector is empty");
+    }
+
+    T result = T(0);
+    for (const auto &it : this->_v) {
+      result = std::max(result, std::abs(it));
     }
 
     return result;

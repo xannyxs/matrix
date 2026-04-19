@@ -1,5 +1,7 @@
 #include "Matrix.hpp"
 #include "Vector.hpp"
+#include "ft_cmath.hpp"
+
 #include <iostream>
 
 #define RESET "\033[0m"
@@ -190,6 +192,158 @@ void runEx01(void) {
   }
 }
 
+void runEx02(void) {
+  if (g_test) {
+    std::string type;
+    std::cin >> type;
+    if (type == "scalar") {
+      float u, v, t;
+      std::cin >> u >> v >> t;
+      std::cout << "lerp:" << lerp(u, v, t) << "\n";
+    } else if (type == "vec") {
+      std::size_t dim;
+      float t;
+      std::cin >> dim;
+      std::vector<float> uvals(dim), vvals(dim);
+      for (auto &x : uvals)
+        std::cin >> x;
+      for (auto &x : vvals)
+        std::cin >> x;
+      std::cin >> t;
+      std::cout << "lerp:"
+                << lerp(Vector<float>(uvals), Vector<float>(vvals), t).toRaw()
+                << "\n";
+    } else if (type == "mat") {
+      std::size_t rows, cols;
+      float t;
+      std::cin >> rows >> cols;
+      std::vector<std::vector<float>> uvals(rows, std::vector<float>(cols));
+      std::vector<std::vector<float>> vvals(rows, std::vector<float>(cols));
+      for (auto &row : uvals)
+        for (auto &x : row)
+          std::cin >> x;
+      for (auto &row : vvals)
+        for (auto &x : row)
+          std::cin >> x;
+      std::cin >> t;
+      std::cout << "lerp:"
+                << lerp(Matrix<float>(uvals), Matrix<float>(vvals), t).toRaw()
+                << "\n";
+    }
+    return;
+  }
+
+  printTitle("Exercise 02 - Linear Interpolation");
+
+  std::cout << BOLD << "── Scalar floats ────────────────────────" << RESET
+            << std::endl;
+  std::cout << GREEN << lerp(0.f, 1.f, 0.f) << RESET << std::endl;
+  std::cout << GREEN << lerp(0.f, 1.f, 1.f) << RESET << std::endl;
+  std::cout << GREEN << lerp(0.f, 1.f, 0.5f) << RESET << std::endl;
+  std::cout << GREEN << lerp(21.f, 42.f, 0.3f) << RESET << std::endl;
+
+  std::cout << std::endl;
+  std::cout << BOLD << "── Vectors ──────────────────────────────" << RESET
+            << std::endl;
+  {
+    Vector<float> u = {{2., 1.}};
+    Vector<float> v = {{4., 2.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    std::cout << GREEN << lerp(u, v, 0.3f) << RESET;
+  }
+
+  std::cout << std::endl;
+  std::cout << BOLD << "── Matrices ─────────────────────────────" << RESET
+            << std::endl;
+  {
+    Matrix<float> u = {{{2., 1.}, {3., 4.}}};
+    Matrix<float> v = {{{20., 10.}, {30., 40.}}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    std::cout << GREEN << lerp(u, v, 0.5f) << RESET;
+  }
+}
+
+void runEx03(void) {
+  if (g_test) {
+    std::size_t dim;
+    std::cin >> dim;
+    std::vector<float> uvals(dim), vvals(dim);
+    for (auto &x : uvals)
+      std::cin >> x;
+    for (auto &x : vvals)
+      std::cin >> x;
+    std::cout << "dot:" << Vector<float>(uvals).dot(Vector<float>(vvals))
+              << "\n";
+    return;
+  }
+
+  printTitle("Exercise 03 - Dot Product");
+  std::cout << std::endl;
+  std::cout << BOLD << "── Vectors ──────────────────────────────" << RESET
+            << std::endl;
+  {
+    Vector<float> u = {{0., 0.}};
+    Vector<float> v = {{1., 1.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    std::cout << GREEN << u.dot(v) << RESET << std::endl;
+  }
+  {
+    Vector<float> u = {{1., 1.}};
+    Vector<float> v = {{1., 1.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    std::cout << GREEN << u.dot(v) << RESET << std::endl;
+  }
+  {
+    Vector<float> u = {{-1., 6.}};
+    Vector<float> v = {{3., 2.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    std::cout << GREEN << u.dot(v) << RESET << std::endl;
+  }
+}
+
+void runEx04(void) {
+  if (g_test) {
+    std::size_t dim;
+    std::cin >> dim;
+    std::vector<float> uvals(dim);
+    for (auto &x : uvals)
+      std::cin >> x;
+    Vector<float> u(uvals);
+    std::cout << "norm_1:" << u.norm_1() << "\n";
+    std::cout << "norm:" << u.norm() << "\n";
+    std::cout << "norm_inf:" << u.norm_inf() << "\n";
+    return;
+  }
+
+  printTitle("Exercise 04 - Norm");
+  std::cout << std::endl;
+  std::cout << BOLD << "── Vectors ──────────────────────────────" << RESET
+            << std::endl;
+  {
+    Vector<float> u = {{0., 0., 0.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << "norm_1=" << u.norm_1() << "  norm=" << u.norm()
+              << "  norm_inf=" << u.norm_inf() << RESET << std::endl;
+  }
+  {
+    Vector<float> u = {{1., 2., 3.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << "norm_1=" << u.norm_1() << "  norm=" << u.norm()
+              << "  norm_inf=" << u.norm_inf() << RESET << std::endl;
+  }
+  {
+    Vector<float> u = {{-1., -2.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << "norm_1=" << u.norm_1() << "  norm=" << u.norm()
+              << "  norm_inf=" << u.norm_inf() << RESET << std::endl;
+  }
+}
+
 int main(int argc, char *argv[]) {
   if (argc < 2) {
     std::cout << "Usage: ./matrix <exercise>" << std::endl;
@@ -199,9 +353,8 @@ int main(int argc, char *argv[]) {
   g_test = argc > 2 && std::string(argv[2]) == "--test";
 
   const std::pair<std::string, FnPtr> exercises[] = {
-      {"ex00", runEx00},
-      {"ex01", runEx01},
-      {"", nullptr},
+      {"ex00", runEx00}, {"ex01", runEx01}, {"ex02", runEx02},
+      {"ex03", runEx03}, {"ex04", runEx04}, {"", nullptr},
   };
 
   for (int i = 0; exercises[i].second != nullptr; i++) {

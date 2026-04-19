@@ -10,6 +10,21 @@ public:
   Matrix() = default;
   ~Matrix() = default;
 
+  Matrix(const std::vector<std::vector<T>> &rhs) {
+    _row = rhs.size();
+    _col = _row == 0 ? 0 : rhs.begin()->size();
+
+    for (const auto &row : rhs) {
+      if (row.size() != _col) {
+        throw std::invalid_argument(
+            "All rows must have the same number of columns");
+      }
+
+      for (const auto &val : row) {
+        _m.push_back(val);
+      }
+    }
+  }
   Matrix(const std::initializer_list<std::initializer_list<T>> &rhs) {
     _row = rhs.size();
     _col = _row == 0 ? 0 : rhs.begin()->size();
@@ -81,6 +96,14 @@ public:
     }
 
     return *this;
+  }
+  Matrix<T> operator*(const T scaler) const {
+    Matrix<T> result = *this;
+    result *= scaler;
+    return result;
+  }
+  friend Matrix<T> operator*(T scalar, Matrix<T> const &v) {
+    return v * scalar;
   }
 
   friend std::ostream &operator<<(std::ostream &stream, Matrix<T> const &m) {

@@ -30,6 +30,20 @@ EX01_CASES = [
 ]
 
 
+EX02_SCALAR_CASES = [
+    {"u": 0.0, "v": 1.0, "t": 0.0},
+    {"u": 0.0, "v": 1.0, "t": 1.0},
+    {"u": 0.0, "v": 1.0, "t": 0.5},
+    {"u": 21.0, "v": 42.0, "t": 0.3},
+]
+EX02_VEC_CASES = [
+    {"u": [2.0, 1.0], "v": [4.0, 2.0], "t": 0.3},
+]
+EX02_MAT_CASES = [
+    {"u": [[2.0, 1.0], [3.0, 4.0]], "v": [[20.0, 10.0], [30.0, 40.0]], "t": 0.5},
+]
+
+
 def run_cpp(exercise, stdin):
     result = subprocess.run(
         ["./matrix", exercise, "--test"], input=stdin, capture_output=True, text=True
@@ -101,6 +115,82 @@ def test_ex01(verbose):
         check("linear_combination", cpp["lc"], numpy_result, verbose)
 
 
+def test_ex02(verbose):
+    print("\n=== Exercise 02 - Linear Interpolation ===")
+
+    print("\n  -- Scalars --")
+    for i, case in enumerate(EX02_SCALAR_CASES):
+        u, v, t = case["u"], case["v"], case["t"]
+        stdin = f"scalar {u} {v} {t}"
+        cpp = run_cpp("ex02", stdin)
+        expected = np.array(u + t * (v - u))
+        print(f"\n  Case {i + 1}: u={u} v={v} t={t}")
+        check("lerp", cpp["lerp"], expected, verbose)
+
+    print("\n  -- Vectors --")
+    for i, case in enumerate(EX02_VEC_CASES):
+        u, v, t = np.array(case["u"]), np.array(case["v"]), case["t"]
+        dim = len(u)
+        stdin = f"vec {dim} {' '.join(map(str, u))} {' '.join(map(str, v))} {t}"
+        cpp = run_cpp("ex02", stdin)
+        expected = u + t * (v - u)
+        print(f"\n  Case {i + 1}: u={u.tolist()} v={v.tolist()} t={t}")
+        check("lerp", cpp["lerp"], expected, verbose)
+
+    print("\n  -- Matrices --")
+    for i, case in enumerate(EX02_MAT_CASES):
+        u, v, t = np.array(case["u"]), np.array(case["v"]), case["t"]
+        rows, cols = u.shape
+        stdin = (
+            f"mat {rows} {cols} "
+            f"{' '.join(map(str, u.flatten()))} "
+            f"{' '.join(map(str, v.flatten()))} {t}"
+        )
+        cpp = run_cpp("ex02", stdin)
+        expected = u + t * (v - u)
+        print(f"\n  Case {i + 1}: u={u.tolist()} v={v.tolist()} t={t}")
+        check("lerp", cpp["lerp"], expected, verbose)
+
+
+EX03_CASES = [
+    {"u": [0.0, 0.0], "v": [1.0, 1.0]},
+    {"u": [1.0, 1.0], "v": [1.0, 1.0]},
+    {"u": [-1.0, 6.0], "v": [3.0, 2.0]},
+]
+
+
+def test_ex03(verbose):
+    print("\n=== Exercise 03 - Dot Product ===")
+    for i, case in enumerate(EX03_CASES):
+        u, v = np.array(case["u"]), np.array(case["v"])
+        dim = len(u)
+        stdin = f"{dim} {' '.join(map(str, u))} {' '.join(map(str, v))}"
+        cpp = run_cpp("ex03", stdin)
+        expected = np.dot(u, v)
+        print(f"\n  Case {i + 1}: u={u.tolist()} v={v.tolist()}")
+        check("dot", cpp["dot"], expected, verbose)
+
+
+EX04_CASES = [
+    {"u": [0.0, 0.0, 0.0]},
+    {"u": [1.0, 2.0, 3.0]},
+    {"u": [-1.0, -2.0]},
+]
+
+
+def test_ex04(verbose):
+    print("\n=== Exercise 04 - Norm ===")
+    for i, case in enumerate(EX04_CASES):
+        u = np.array(case["u"])
+        dim = len(u)
+        stdin = f"{dim} {' '.join(map(str, u))}"
+        cpp = run_cpp("ex04", stdin)
+        print(f"\n  Case {i + 1}: u={u.tolist()}")
+        check("norm_1", cpp["norm_1"], np.linalg.norm(u, 1), verbose)
+        check("norm", cpp["norm"], np.linalg.norm(u), verbose)
+        check("norm_inf", cpp["norm_inf"], np.linalg.norm(u, np.inf), verbose)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("-v", "--verbose", action="store_true", help="Show values")
@@ -111,3 +201,9 @@ if __name__ == "__main__":
         test_ex00(args.verbose)
     if "ex01" in args.ex:
         test_ex01(args.verbose)
+    if "ex02" in args.ex:
+        test_ex02(args.verbose)
+    if "ex03" in args.ex:
+        test_ex03(args.verbose)
+    if "ex04" in args.ex:
+        test_ex04(args.verbose)
