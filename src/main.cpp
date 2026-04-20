@@ -344,6 +344,106 @@ void runEx04(void) {
   }
 }
 
+void runEx05(void) {
+  if (g_test) {
+    std::size_t dim;
+    std::cin >> dim;
+    std::vector<float> uvals(dim), vvals(dim);
+    for (auto &x : uvals)
+      std::cin >> x;
+    for (auto &x : vvals)
+      std::cin >> x;
+    std::cout << "angle_cos:"
+              << Vector<float>::angle_cos(Vector<float>(uvals),
+                                          Vector<float>(vvals))
+              << "\n";
+    return;
+  }
+
+  printTitle("Exercise 05 - Angle Cosine");
+  std::cout << std::endl;
+  std::cout << BOLD << "── Vectors ──────────────────────────────" << RESET
+            << std::endl;
+  {
+    Vector<float> u = {{1., 0.}};
+    Vector<float> v = {{1., 0.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    std::cout << GREEN << u.cos(v) << RESET << std::endl;
+  }
+  {
+    Vector<float> u = {{1., 0.}};
+    Vector<float> v = {{0., 1.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    std::cout << GREEN << u.cos(v) << RESET << std::endl;
+  }
+  {
+    Vector<float> u = {{-1., 1.}};
+    Vector<float> v = {{1., -1.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    std::cout << GREEN << u.cos(v) << RESET << std::endl;
+  }
+  {
+    Vector<float> u = {{2., 1.}};
+    Vector<float> v = {{4., 2.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    std::cout << GREEN << u.cos(v) << RESET << std::endl;
+  }
+  {
+    Vector<float> u = {{1., 2., 3.}};
+    Vector<float> v = {{4., 5., 6.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    std::cout << GREEN << u.cos(v) << RESET << std::endl;
+  }
+}
+
+void runEx06(void) {
+  if (g_test) {
+    std::vector<float> uvals(3), vvals(3);
+    for (auto &x : uvals)
+      std::cin >> x;
+    for (auto &x : vvals)
+      std::cin >> x;
+    auto result = Vector<float>::cross_product(Vector<float>(uvals),
+                                               Vector<float>(vvals));
+    std::cout << "cross:" << result.toRaw() << "\n";
+    return;
+  }
+
+  printTitle("Exercise 06 - Cross Product");
+  std::cout << std::endl;
+  std::cout << BOLD << "── Vectors ──────────────────────────────" << RESET
+            << std::endl;
+  {
+    Vector<float> u = {{0., 0., 1.}};
+    Vector<float> v = {{1., 0., 0.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    std::cout << GREEN << Vector<float>::cross_product(u, v) << RESET
+              << std::endl;
+  }
+  {
+    Vector<float> u = {{1., 2., 3.}};
+    Vector<float> v = {{4., 5., 6.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    std::cout << GREEN << Vector<float>::cross_product(u, v) << RESET
+              << std::endl;
+  }
+  {
+    Vector<float> u = {{4., 2., -3.}};
+    Vector<float> v = {{-2., -5., 16.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    std::cout << GREEN << Vector<float>::cross_product(u, v) << RESET
+              << std::endl;
+  }
+}
+
 int main(int argc, char *argv[]) {
   if (argc < 2) {
     std::cout << "Usage: ./matrix <exercise>" << std::endl;
@@ -354,7 +454,8 @@ int main(int argc, char *argv[]) {
 
   const std::pair<std::string, FnPtr> exercises[] = {
       {"ex00", runEx00}, {"ex01", runEx01}, {"ex02", runEx02},
-      {"ex03", runEx03}, {"ex04", runEx04}, {"", nullptr},
+      {"ex03", runEx03}, {"ex04", runEx04}, {"ex05", runEx05},
+      {"ex06", runEx06}, {"", nullptr},
   };
 
   for (int i = 0; exercises[i].second != nullptr; i++) {

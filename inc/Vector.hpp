@@ -120,7 +120,7 @@ public:
     return result;
   }
 
-  T dot(Vector<T> v) {
+  T dot(const Vector<T> v) const {
     Vector<T> u = *this;
     if (u.size() != v.size()) {
       throw std::length_error("Vectors should be the same length");
@@ -134,7 +134,7 @@ public:
     return result;
   }
 
-  T norm_1(void) {
+  T norm_1(void) const {
     if (this->empty()) {
       throw std::invalid_argument("Vector is empty");
     }
@@ -146,7 +146,7 @@ public:
 
     return result;
   }
-  T norm(void) {
+  T norm(void) const {
     if (this->empty()) {
       throw std::invalid_argument("Vector is empty");
     }
@@ -158,7 +158,7 @@ public:
 
     return std::pow(result, 0.5);
   }
-  T norm_inf(void) {
+  T norm_inf(void) const {
     if (this->empty()) {
       throw std::invalid_argument("Vector is empty");
     }
@@ -169,6 +169,31 @@ public:
     }
 
     return result;
+  }
+
+  float cos(const Vector<T> &v) const { return angle_cos(*this, v); }
+  static float angle_cos(const Vector<T> &u, const Vector<T> &v) {
+    float denorm = u.norm() * v.norm();
+    if (denorm == 0) {
+      throw std::invalid_argument("Cannot compute angle with a zero vector");
+    }
+
+    return u.dot(v) / denorm;
+  }
+
+  Vector<T> cross_product(const Vector<T> v) const {
+    return cross_product(*this, v);
+  }
+  static Vector<T> cross_product(const Vector<T> &u, const Vector<T> v) {
+    if (u.size() != 3 || v.size() != 3) {
+      throw std::invalid_argument("Vector are not 3D vectors");
+    }
+
+    return Vector<T>({
+        u[1] * v[2] - u[2] * v[1],
+        u[2] * v[0] - u[0] * v[2],
+        u[0] * v[1] - u[1] * v[0],
+    });
   }
 
 private:

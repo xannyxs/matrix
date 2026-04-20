@@ -171,6 +171,27 @@ def test_ex03(verbose):
         check("dot", cpp["dot"], expected, verbose)
 
 
+EX05_CASES = [
+    {"u": [1.0, 0.0], "v": [1.0, 0.0]},
+    {"u": [1.0, 0.0], "v": [0.0, 1.0]},
+    {"u": [-1.0, 1.0], "v": [1.0, -1.0]},
+    {"u": [2.0, 1.0], "v": [4.0, 2.0]},
+    {"u": [1.0, 2.0, 3.0], "v": [4.0, 5.0, 6.0]},
+]
+
+
+def test_ex05(verbose):
+    print("\n=== Exercise 05 - Angle Cosine ===")
+    for i, case in enumerate(EX05_CASES):
+        u, v = np.array(case["u"]), np.array(case["v"])
+        dim = len(u)
+        stdin = f"{dim} {' '.join(map(str, u))} {' '.join(map(str, v))}"
+        cpp = run_cpp("ex05", stdin)
+        expected = np.dot(u, v) / (np.linalg.norm(u) * np.linalg.norm(v))
+        print(f"\n  Case {i + 1}: u={u.tolist()} v={v.tolist()}")
+        check("angle_cos", cpp["angle_cos"], expected, verbose)
+
+
 EX04_CASES = [
     {"u": [0.0, 0.0, 0.0]},
     {"u": [1.0, 2.0, 3.0]},
@@ -191,6 +212,24 @@ def test_ex04(verbose):
         check("norm_inf", cpp["norm_inf"], np.linalg.norm(u, np.inf), verbose)
 
 
+EX06_CASES = [
+    {"u": [0.0, 0.0, 1.0], "v": [1.0, 0.0, 0.0]},
+    {"u": [1.0, 2.0, 3.0], "v": [4.0, 5.0, 6.0]},
+    {"u": [4.0, 2.0, -3.0], "v": [-2.0, -5.0, 16.0]},
+]
+
+
+def test_ex06(verbose):
+    print("\n=== Exercise 06 - Cross Product ===")
+    for i, case in enumerate(EX06_CASES):
+        u, v = np.array(case["u"]), np.array(case["v"])
+        stdin = f"{' '.join(map(str, u))} {' '.join(map(str, v))}"
+        cpp = run_cpp("ex06", stdin)
+        expected = np.cross(u, v)
+        print(f"\n  Case {i + 1}: u={u.tolist()} v={v.tolist()}")
+        check("cross", cpp["cross"], expected, verbose)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("-v", "--verbose", action="store_true", help="Show values")
@@ -207,3 +246,7 @@ if __name__ == "__main__":
         test_ex03(args.verbose)
     if "ex04" in args.ex:
         test_ex04(args.verbose)
+    if "ex05" in args.ex:
+        test_ex05(args.verbose)
+    if "ex06" in args.ex:
+        test_ex06(args.verbose)
