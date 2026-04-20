@@ -17,7 +17,7 @@ bool g_test = false;
 
 void printTitle(const std::string &str) {
   const int width = 38;
-  int padding = width - (int)str.size();
+  int padding = std::max(0, width - (int)str.size());
   int left = padding / 2;
   int right = padding - left;
   std::cout << std::endl;
@@ -444,6 +444,92 @@ void runEx06(void) {
   }
 }
 
+void runEx07(void) {
+  if (g_test) {
+    std::string type;
+    std::cin >> type;
+    if (type == "mul_vec") {
+      std::size_t rows, cols, dim;
+      std::cin >> rows >> cols;
+      std::vector<std::vector<float>> mvals(rows, std::vector<float>(cols));
+      for (auto &row : mvals)
+        for (auto &x : row)
+          std::cin >> x;
+      std::cin >> dim;
+      std::vector<float> vvals(dim);
+      for (auto &x : vvals)
+        std::cin >> x;
+      auto result = Matrix<float>(mvals) * Vector<float>(vvals);
+      std::cout << "mul_vec:" << result.toRaw() << "\n";
+    } else if (type == "mul_mat") {
+      std::size_t rows1, cols1, rows2, cols2;
+      std::cin >> rows1 >> cols1;
+      std::vector<std::vector<float>> m1(rows1, std::vector<float>(cols1));
+      for (auto &row : m1)
+        for (auto &x : row)
+          std::cin >> x;
+      std::cin >> rows2 >> cols2;
+      std::vector<std::vector<float>> m2(rows2, std::vector<float>(cols2));
+      for (auto &row : m2)
+        for (auto &x : row)
+          std::cin >> x;
+      auto result = Matrix<float>(m1) * Matrix<float>(m2);
+      std::cout << "mul_mat:" << result.toRaw() << "\n";
+    }
+    return;
+  }
+
+  printTitle("Exercise 07 - Linear Map / Matrix Multiply");
+  std::cout << std::endl;
+  std::cout << BOLD << "── Matrix × Vector ──────────────────────" << RESET
+            << std::endl;
+  {
+    Matrix<float> u = {{1., 0.}, {0., 1.}};
+    Vector<float> v = {{4., 2.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    std::cout << GREEN << u * v << RESET << std::endl;
+  }
+  {
+    Matrix<float> u = {{2., 0.}, {0., 2.}};
+    Vector<float> v = {{4., 2.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    std::cout << GREEN << u * v << RESET << std::endl;
+  }
+  {
+    Matrix<float> u = {{2., -2.}, {-2., 2.}};
+    Vector<float> v = {{4., 2.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    std::cout << GREEN << u * v << RESET << std::endl;
+  }
+  std::cout << std::endl;
+  std::cout << BOLD << "── Matrix × Matrix ──────────────────────" << RESET
+            << std::endl;
+  {
+    Matrix<float> u = {{1., 0.}, {0., 1.}};
+    Matrix<float> v = {{1., 0.}, {0., 1.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    std::cout << GREEN << u * v << RESET << std::endl;
+  }
+  {
+    Matrix<float> u = {{1., 0.}, {0., 1.}};
+    Matrix<float> v = {{2., 1.}, {4., 2.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    std::cout << GREEN << u * v << RESET << std::endl;
+  }
+  {
+    Matrix<float> u = {{3., -5.}, {6., 8.}};
+    Matrix<float> v = {{2., 1.}, {4., 2.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << ORANGE << v << RESET;
+    std::cout << GREEN << u * v << RESET << std::endl;
+  }
+}
+
 int main(int argc, char *argv[]) {
   if (argc < 2) {
     std::cout << "Usage: ./matrix <exercise>" << std::endl;
@@ -455,7 +541,7 @@ int main(int argc, char *argv[]) {
   const std::pair<std::string, FnPtr> exercises[] = {
       {"ex00", runEx00}, {"ex01", runEx01}, {"ex02", runEx02},
       {"ex03", runEx03}, {"ex04", runEx04}, {"ex05", runEx05},
-      {"ex06", runEx06}, {"", nullptr},
+      {"ex06", runEx06}, {"ex07", runEx07}, {"", nullptr},
   };
 
   for (int i = 0; exercises[i].second != nullptr; i++) {

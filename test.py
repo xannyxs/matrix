@@ -230,6 +230,53 @@ def test_ex06(verbose):
         check("cross", cpp["cross"], expected, verbose)
 
 
+EX07_MUL_VEC_CASES = [
+    {"u": [[1.0, 0.0], [0.0, 1.0]], "v": [4.0, 2.0]},
+    {"u": [[2.0, 0.0], [0.0, 2.0]], "v": [4.0, 2.0]},
+    {"u": [[2.0, -2.0], [-2.0, 2.0]], "v": [4.0, 2.0]},
+]
+
+EX07_MUL_MAT_CASES = [
+    {"u": [[1.0, 0.0], [0.0, 1.0]], "v": [[1.0, 0.0], [0.0, 1.0]]},
+    {"u": [[1.0, 0.0], [0.0, 1.0]], "v": [[2.0, 1.0], [4.0, 2.0]]},
+    {"u": [[3.0, -5.0], [6.0, 8.0]], "v": [[2.0, 1.0], [4.0, 2.0]]},
+]
+
+
+def test_ex07(verbose):
+    print("\n=== Exercise 07 - Linear Map / Matrix Multiply ===")
+
+    print("\n  -- Matrix × Vector --")
+    for i, case in enumerate(EX07_MUL_VEC_CASES):
+        u = np.array(case["u"])
+        v = np.array(case["v"])
+        rows, cols = u.shape
+        dim = len(v)
+        stdin = (
+            f"mul_vec {rows} {cols} {' '.join(map(str, u.flatten()))} "
+            f"{dim} {' '.join(map(str, v))}"
+        )
+        cpp = run_cpp("ex07", stdin)
+        expected = u @ v
+        print(f"\n  Case {i + 1}: u={u.tolist()} v={v.tolist()}")
+        check("mul_vec", cpp["mul_vec"], expected, verbose)
+
+    print("\n  -- Matrix × Matrix --")
+    for i, case in enumerate(EX07_MUL_MAT_CASES):
+        u = np.array(case["u"])
+        v = np.array(case["v"])
+        rows1, cols1 = u.shape
+        rows2, cols2 = v.shape
+        stdin = (
+            f"mul_mat {rows1} {cols1} {' '.join(map(str, u.flatten()))} "
+            f"{rows2} {cols2} {' '.join(map(str, v.flatten()))}"
+        )
+        cpp = run_cpp("ex07", stdin)
+        expected = u @ v
+        print(f"\n  Case {i + 1}: u={u.tolist()} v={v.tolist()}")
+        check("mul_mat", cpp["mul_mat"], expected, verbose)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("-v", "--verbose", action="store_true", help="Show values")
@@ -250,3 +297,5 @@ if __name__ == "__main__":
         test_ex05(args.verbose)
     if "ex06" in args.ex:
         test_ex06(args.verbose)
+    if "ex07" in args.ex:
+        test_ex07(args.verbose)

@@ -1,3 +1,5 @@
+#include "Vector.hpp"
+#include <cmath>
 #include <cstddef>
 #include <format>
 #include <initializer_list>
@@ -10,6 +12,25 @@ public:
   Matrix() = default;
   ~Matrix() = default;
 
+  Matrix(const std::vector<T> &rhs, std::size_t rows, std::size_t cols) {
+    if (rhs.size() != rows * cols) {
+      throw std::invalid_argument(
+          "Vector size does not match matrix dimensions");
+    }
+    if (rows == 0 || cols == 0) {
+      throw std::invalid_argument("Matrix dimensions cannot be zero");
+    }
+
+    _row = rows;
+    _col = cols;
+
+    for (std::size_t y = 0; y < _row; y += 1) {
+      for (std::size_t x = 0; x < _col; x += 1) {
+        auto val = rhs[y * cols + x];
+        _m.push_back(val);
+      }
+    }
+  }
   Matrix(const std::vector<std::vector<T>> &rhs) {
     _row = rhs.size();
     _col = _row == 0 ? 0 : rhs.begin()->size();
@@ -41,8 +62,12 @@ public:
     }
   }
 
-  T operator()(T row, T col) { return _m[row * _col + col]; }
-  const T operator()(T row, T col) const { return _m[row * _col + col]; }
+  T operator()(std::size_t row, std::size_t col) {
+    return _m[row * _col + col];
+  }
+  const T operator()(std::size_t row, std::size_t col) const {
+    return _m[row * _col + col];
+  }
 
   Matrix<T> &operator+=(const Matrix<T> &rhs) {
     if (this->empty() == true || rhs.empty() == true) {
@@ -86,6 +111,41 @@ public:
     return result;
   }
 
+  Vector<T> operator*(Vector<T> v) const {
+    if (v.size() != this->cols()) {
+      throw std::invalid_argument("Matrix columns must match vector size");
+    }
+
+    std::vector<T> r;
+    for (std::size_t x = 0; x < this->rows(); x += 1) {
+      T tmp = T(0);
+      for (std::size_t y = 0; y < this->cols(); y += 1) {
+        tmp = std::fma((*this)(y, x), v[y], tmp);
+      }
+
+      r.push_back(tmp);
+    }
+
+    return Vector<T>(r);
+  }
+  Matrix<T> operator*(const Matrix<T> m) const {
+    if (this->cols() != m.rows()) {
+      throw std::invalid_argument("Matrix columns must match matrix rows");
+    }
+
+    std::vector<T> r;
+    for (std::size_t y = 0; y < this->rows(); y += 1) {
+      for (std::size_t x = 0; x < m.cols(); x += 1) {
+        T tmp = T(0);
+        for (std::size_t i = 0; i < this->cols(); i += 1) {
+          tmp = std::fma((*this)(y, i), m(i, x), tmp);
+        }
+        r.push_back(tmp);
+      }
+    }
+
+    return Matrix<T>(r, this->rows(), m.cols());
+  }
   Matrix<T> &operator*=(const T scaler) {
     if (this->empty() == true) {
       throw std::invalid_argument("Matrix is empty");
@@ -132,6 +192,8 @@ public:
     }
     return s + "]";
   }
+
+  fn trace::<K>(&mut self)->K;
 
 private:
   std::size_t _col;
