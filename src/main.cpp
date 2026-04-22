@@ -603,6 +603,46 @@ void runEx09(void) {
   }
 }
 
+void runEx10(void) {
+  if (g_test) {
+    std::size_t rows, cols;
+    std::cin >> rows >> cols;
+    std::vector<std::vector<float>> mvals(rows, std::vector<float>(cols));
+    for (auto &row : mvals)
+      for (auto &x : row)
+        std::cin >> x;
+    auto result = Matrix<float>(mvals).row_echelon();
+    std::cout << "row_echelon:" << result.toRaw() << "\n";
+    return;
+  }
+
+  printTitle("Exercise 10 - Row Echelon Form");
+  std::cout << std::endl;
+  std::cout << BOLD << "── Matrices ─────────────────────────────" << RESET
+            << std::endl;
+  {
+    Matrix<float> u = {{1., 0., 0.}, {0., 1., 0.}, {0., 0., 1.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << u.row_echelon() << RESET << std::endl;
+  }
+  {
+    Matrix<float> u = {{1., 2.}, {3., 4.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << u.row_echelon() << RESET << std::endl;
+  }
+  {
+    Matrix<float> u = {{1., 2.}, {2., 4.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << u.row_echelon() << RESET << std::endl;
+  }
+  {
+    Matrix<float> u = {
+        {8., 5., -2., 4., 28.}, {4., 2.5, 20., 4., -4.}, {8., 5., 1., 4., 17.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << u.row_echelon() << RESET << std::endl;
+  }
+}
+
 int main(int argc, char *argv[]) {
   if (argc < 2) {
     std::cout << "Usage: ./matrix <exercise>" << std::endl;
@@ -615,7 +655,7 @@ int main(int argc, char *argv[]) {
       {"ex00", runEx00}, {"ex01", runEx01}, {"ex02", runEx02},
       {"ex03", runEx03}, {"ex04", runEx04}, {"ex05", runEx05},
       {"ex06", runEx06}, {"ex07", runEx07}, {"ex08", runEx08},
-      {"ex09", runEx09}, {"", nullptr},
+      {"ex09", runEx09}, {"ex10", runEx10}, {"", nullptr},
   };
 
   for (int i = 0; exercises[i].second != nullptr; i++) {

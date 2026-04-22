@@ -316,6 +316,67 @@ def test_ex09(verbose):
         check("transpose", cpp["transpose"], expected, verbose)
 
 
+EX10_ROW_ECHELON_CASES = [
+    {"u": [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]},
+    {"u": [[1.0, 2.0], [3.0, 4.0]]},
+    {"u": [[1.0, 2.0], [2.0, 4.0]]},
+    {
+        "u": [
+            [8.0, 5.0, -2.0, 4.0, 28.0],
+            [4.0, 2.5, 20.0, 4.0, -4.0],
+            [8.0, 5.0, 1.0, 4.0, 17.0],
+        ]
+    },
+]
+
+
+def rref(matrix):
+    """Compute reduced row echelon form using numpy."""
+    m = matrix.copy().astype(float)
+    rows, cols = m.shape
+    pivot_row = 0
+
+    for col in range(cols):
+        if pivot_row >= rows:
+            break
+
+        # Find pivot (partial pivoting)
+        max_row = pivot_row
+        for row in range(pivot_row + 1, rows):
+            if abs(m[row, col]) > abs(m[max_row, col]):
+                max_row = row
+
+        if abs(m[max_row, col]) < 1e-10:
+            continue
+
+        # Swap rows
+        m[[pivot_row, max_row]] = m[[max_row, pivot_row]]
+
+        # Scale pivot row to 1
+        m[pivot_row] = m[pivot_row] / m[pivot_row, col]
+
+        # Eliminate above and below pivot
+        for row in range(rows):
+            if row != pivot_row:
+                m[row] = m[row] - m[row, col] * m[pivot_row]
+
+        pivot_row += 1
+
+    return m
+
+
+def test_ex10(verbose):
+    print("\n=== Exercise 10 - Row Echelon Form ===")
+    for i, case in enumerate(EX10_ROW_ECHELON_CASES):
+        u = np.array(case["u"])
+        rows, cols = u.shape
+        stdin = f"{rows} {cols} {' '.join(map(str, u.flatten()))}"
+        cpp = run_cpp("ex10", stdin)
+        expected = rref(u)
+        print(f"\n  Case {i + 1}: u={u.tolist()}")
+        check("row_echelon", cpp["row_echelon"], expected, verbose)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("-v", "--verbose", action="store_true", help="Show values")
@@ -342,3 +403,5 @@ if __name__ == "__main__":
         test_ex08(args.verbose)
     if "ex09" in args.ex:
         test_ex09(args.verbose)
+    if "ex10" in args.ex:
+        test_ex10(args.verbose)

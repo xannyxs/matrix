@@ -4,6 +4,7 @@
 #include <format>
 #include <initializer_list>
 #include <iostream>
+#include <iterator>
 #include <stdexcept>
 #include <vector>
 
@@ -224,6 +225,49 @@ public:
       }
     }
 
+    return r;
+  }
+
+  Matrix<T> row_echelon(void) {
+    Matrix<T> r = *this;
+    std::size_t pivot_row = 0;
+
+    for (std::size_t col = 0; col < r.cols() && pivot_row < r.rows();
+         col += 1) {
+      std::size_t s = pivot_row;
+
+      while (s < r.rows() && r(s, col) == 0) {
+        s += 1;
+      }
+
+      if (s == r.rows()) {
+        continue;
+      }
+
+      if (s != pivot_row) {
+        for (std::size_t x = 0; x < r.cols(); x += 1) {
+          std::swap(r(pivot_row, x), r(s, x));
+        }
+      }
+
+      T d = r(pivot_row, col);
+      for (std::size_t x = 0; x < r.cols(); x += 1) {
+        r(pivot_row, x) /= d;
+      }
+
+      for (std::size_t y = 0; y < r.rows(); y += 1) {
+        if (y == pivot_row) {
+          continue;
+        }
+
+        T m = r(y, col);
+        for (std::size_t x = 0; x < r.cols(); x += 1) {
+          r(y, x) -= r(pivot_row, x) * m;
+        }
+      }
+
+      pivot_row += 1;
+    }
     return r;
   }
 
