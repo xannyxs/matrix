@@ -12,6 +12,15 @@ public:
   Matrix() = default;
   ~Matrix() = default;
 
+  Matrix(std::size_t rows, std::size_t cols) {
+    if (rows == 0 || cols == 0) {
+      throw std::invalid_argument("Matrix dimensions cannot be zero");
+    }
+
+    _row = rows;
+    _col = cols;
+    _m = std::vector<T>(rows * cols, T(0));
+  }
   Matrix(const std::vector<T> &rhs, std::size_t rows, std::size_t cols) {
     if (rhs.size() != rows * cols) {
       throw std::invalid_argument(
@@ -62,10 +71,10 @@ public:
     }
   }
 
-  T operator()(std::size_t row, std::size_t col) {
+  T &operator()(std::size_t row, std::size_t col) {
     return _m[row * _col + col];
   }
-  const T operator()(std::size_t row, std::size_t col) const {
+  const T &operator()(std::size_t row, std::size_t col) const {
     return _m[row * _col + col];
   }
 
@@ -193,7 +202,30 @@ public:
     return s + "]";
   }
 
-  fn trace::<K>(&mut self)->K;
+  T trace(void) const {
+    if (this->_col != this->_row) {
+      throw std::invalid_argument("Matrix is not a square");
+    }
+
+    T t = T();
+    for (std::size_t i = 0; i < this->_row; i += 1) {
+      t += (*this)(i, i);
+    }
+
+    return t;
+  }
+
+  Matrix<T> transpose(void) const {
+    Matrix<T> r(this->_col, this->_row);
+
+    for (std::size_t y = 0; y < this->_row; y += 1) {
+      for (std::size_t x = 0; x < this->_col; x += 1) {
+        r(x, y) = (*this)(y, x);
+      }
+    }
+
+    return r;
+  }
 
 private:
   std::size_t _col;

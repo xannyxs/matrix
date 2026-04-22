@@ -277,6 +277,45 @@ def test_ex07(verbose):
         check("mul_mat", cpp["mul_mat"], expected, verbose)
 
 
+EX08_TRACE_CASES = [
+    {"u": [[1.0, 0.0], [0.0, 1.0]]},
+    {"u": [[2.0, -5.0, 0.0], [4.0, 3.0, 7.0], [-2.0, 3.0, 4.0]]},
+    {"u": [[-2.0, -8.0, 4.0], [1.0, -23.0, 4.0], [0.0, 6.0, 4.0]]},
+]
+
+
+def test_ex08(verbose):
+    print("\n=== Exercise 08 - Trace ===")
+    for i, case in enumerate(EX08_TRACE_CASES):
+        u = np.array(case["u"])
+        rows, cols = u.shape
+        stdin = f"{rows} {cols} {' '.join(map(str, u.flatten()))}"
+        cpp = run_cpp("ex08", stdin)
+        expected = np.trace(u)
+        print(f"\n  Case {i + 1}: u={u.tolist()}")
+        check("trace", cpp["trace"], expected, verbose)
+
+
+EX09_TRANSPOSE_CASES = [
+    {"u": [[1.0, 0.0], [0.0, 1.0]]},
+    {"u": [[1.0, 2.0], [3.0, 4.0]]},
+    {"u": [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]},
+    {"u": [[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]]},
+]
+
+
+def test_ex09(verbose):
+    print("\n=== Exercise 09 - Transpose ===")
+    for i, case in enumerate(EX09_TRANSPOSE_CASES):
+        u = np.array(case["u"])
+        rows, cols = u.shape
+        stdin = f"{rows} {cols} {' '.join(map(str, u.flatten()))}"
+        cpp = run_cpp("ex09", stdin)
+        expected = u.T
+        print(f"\n  Case {i + 1}: u={u.tolist()}")
+        check("transpose", cpp["transpose"], expected, verbose)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("-v", "--verbose", action="store_true", help="Show values")
@@ -299,3 +338,7 @@ if __name__ == "__main__":
         test_ex06(args.verbose)
     if "ex07" in args.ex:
         test_ex07(args.verbose)
+    if "ex08" in args.ex:
+        test_ex08(args.verbose)
+    if "ex09" in args.ex:
+        test_ex09(args.verbose)

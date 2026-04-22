@@ -530,6 +530,79 @@ void runEx07(void) {
   }
 }
 
+void runEx08(void) {
+  if (g_test) {
+    std::size_t rows, cols;
+    std::cin >> rows >> cols;
+    std::vector<std::vector<float>> mvals(rows, std::vector<float>(cols));
+    for (auto &row : mvals)
+      for (auto &x : row)
+        std::cin >> x;
+    auto result = Matrix<float>(mvals).trace();
+    std::cout << "trace:" << result << "\n";
+    return;
+  }
+
+  printTitle("Exercise 08 - Trace");
+  std::cout << std::endl;
+  std::cout << BOLD << "── Matrices ─────────────────────────────" << RESET
+            << std::endl;
+  {
+    Matrix<float> u = {{1., 0.}, {0., 1.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << "trace = " << u.trace() << RESET << std::endl;
+  }
+  {
+    Matrix<float> u = {{2., -5., 0.}, {4., 3., 7.}, {-2., 3., 4.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << "trace = " << u.trace() << RESET << std::endl;
+  }
+  {
+    Matrix<float> u = {{-2., -8., 4.}, {1., -23., 4.}, {0., 6., 4.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << "trace = " << u.trace() << RESET << std::endl;
+  }
+}
+
+void runEx09(void) {
+  if (g_test) {
+    std::size_t rows, cols;
+    std::cin >> rows >> cols;
+    std::vector<std::vector<float>> mvals(rows, std::vector<float>(cols));
+    for (auto &row : mvals)
+      for (auto &x : row)
+        std::cin >> x;
+    auto result = Matrix<float>(mvals).transpose();
+    std::cout << "transpose:" << result.toRaw() << "\n";
+    return;
+  }
+
+  printTitle("Exercise 09 - Transpose");
+  std::cout << std::endl;
+  std::cout << BOLD << "── Matrices ─────────────────────────────" << RESET
+            << std::endl;
+  {
+    Matrix<float> u = {{1., 0.}, {0., 1.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << u.transpose() << RESET << std::endl;
+  }
+  {
+    Matrix<float> u = {{1., 2.}, {3., 4.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << u.transpose() << RESET << std::endl;
+  }
+  {
+    Matrix<float> u = {{1., 2., 3.}, {4., 5., 6.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << u.transpose() << RESET << std::endl;
+  }
+  {
+    Matrix<float> u = {{1., 2.}, {3., 4.}, {5., 6.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << u.transpose() << RESET << std::endl;
+  }
+}
+
 int main(int argc, char *argv[]) {
   if (argc < 2) {
     std::cout << "Usage: ./matrix <exercise>" << std::endl;
@@ -541,7 +614,8 @@ int main(int argc, char *argv[]) {
   const std::pair<std::string, FnPtr> exercises[] = {
       {"ex00", runEx00}, {"ex01", runEx01}, {"ex02", runEx02},
       {"ex03", runEx03}, {"ex04", runEx04}, {"ex05", runEx05},
-      {"ex06", runEx06}, {"ex07", runEx07}, {"", nullptr},
+      {"ex06", runEx06}, {"ex07", runEx07}, {"ex08", runEx08},
+      {"ex09", runEx09}, {"", nullptr},
   };
 
   for (int i = 0; exercises[i].second != nullptr; i++) {
