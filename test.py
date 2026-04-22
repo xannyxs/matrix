@@ -377,6 +377,34 @@ def test_ex10(verbose):
         check("row_echelon", cpp["row_echelon"], expected, verbose)
 
 
+EX11_DETERMINANT_CASES = [
+    {"u": [[1.0, -1.0], [-1.0, 1.0]]},
+    {"u": [[4.0, 3.0], [6.0, 3.0]]},
+    {"u": [[2.0, 0.0, 0.0], [0.0, 2.0, 0.0], [0.0, 0.0, 2.0]]},
+    {"u": [[8.0, 5.0, -2.0], [4.0, 7.0, 20.0], [7.0, 6.0, 1.0]]},
+    {
+        "u": [
+            [8.0, 5.0, -2.0, 4.0],
+            [4.0, 2.5, 20.0, 4.0],
+            [8.0, 5.0, 1.0, 4.0],
+            [28.0, -4.0, 17.0, 1.0],
+        ]
+    },
+]
+
+
+def test_ex11(verbose):
+    print("\n=== Exercise 11 - Determinant ===")
+    for i, case in enumerate(EX11_DETERMINANT_CASES):
+        u = np.array(case["u"])
+        rows, cols = u.shape
+        stdin = f"{rows} {cols} {' '.join(map(str, u.flatten()))}"
+        cpp = run_cpp("ex11", stdin)
+        expected = np.linalg.det(u)
+        print(f"\n  Case {i + 1}: u={u.tolist()}")
+        check("determinant", cpp["determinant"], expected, verbose)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("-v", "--verbose", action="store_true", help="Show values")
@@ -405,3 +433,5 @@ if __name__ == "__main__":
         test_ex09(args.verbose)
     if "ex10" in args.ex:
         test_ex10(args.verbose)
+    if "ex11" in args.ex:
+        test_ex11(args.verbose)

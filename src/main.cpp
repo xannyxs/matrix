@@ -643,6 +643,58 @@ void runEx10(void) {
   }
 }
 
+void runEx11(void) {
+  if (g_test) {
+    std::size_t rows, cols;
+    std::cin >> rows >> cols;
+    std::vector<std::vector<float>> mvals(rows, std::vector<float>(cols));
+    for (auto &row : mvals)
+      for (auto &x : row)
+        std::cin >> x;
+    auto result = Matrix<float>(mvals).determinant();
+    std::cout << "determinant:" << result << "\n";
+    return;
+  }
+
+  printTitle("Exercise 11 - Determinant");
+  std::cout << std::endl;
+  std::cout << BOLD << "── Matrices ─────────────────────────────" << RESET
+            << std::endl;
+  {
+    Matrix<float> u = {{1., -1.}, {-1., 1.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << "determinant = " << u.determinant() << RESET
+              << std::endl;
+  }
+  {
+    Matrix<float> u = {{4., 3.}, {6., 3.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << "determinant = " << u.determinant() << RESET
+              << std::endl;
+  }
+  {
+    Matrix<float> u = {{2., 0., 0.}, {0., 2., 0.}, {0., 0., 2.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << "determinant = " << u.determinant() << RESET
+              << std::endl;
+  }
+  {
+    Matrix<float> u = {{8., 5., -2.}, {4., 7., 20.}, {7., 6., 1.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << "determinant = " << u.determinant() << RESET
+              << std::endl;
+  }
+  {
+    Matrix<float> u = {{8., 5., -2., 4.},
+                       {4., 2.5, 20., 4.},
+                       {8., 5., 1., 4.},
+                       {28., -4., 17., 1.}};
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << "determinant = " << u.determinant() << RESET
+              << std::endl;
+  }
+}
+
 int main(int argc, char *argv[]) {
   if (argc < 2) {
     std::cout << "Usage: ./matrix <exercise>" << std::endl;
@@ -655,7 +707,8 @@ int main(int argc, char *argv[]) {
       {"ex00", runEx00}, {"ex01", runEx01}, {"ex02", runEx02},
       {"ex03", runEx03}, {"ex04", runEx04}, {"ex05", runEx05},
       {"ex06", runEx06}, {"ex07", runEx07}, {"ex08", runEx08},
-      {"ex09", runEx09}, {"ex10", runEx10}, {"", nullptr},
+      {"ex09", runEx09}, {"ex10", runEx10}, {"ex11", runEx11},
+      {"", nullptr},
   };
 
   for (int i = 0; exercises[i].second != nullptr; i++) {

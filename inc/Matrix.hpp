@@ -10,7 +10,6 @@
 
 template <class T> class Matrix {
 public:
-  Matrix() = default;
   ~Matrix() = default;
 
   Matrix(std::size_t rows, std::size_t cols) {
@@ -268,6 +267,49 @@ public:
 
       pivot_row += 1;
     }
+    return r;
+  }
+
+  T determinant(void) {
+    if (this->size() == 0) {
+      throw std::invalid_argument("Matrix is empty");
+    }
+
+    if (this->_col != this->_row) {
+      throw std::invalid_argument("Matrix is not a square");
+    }
+
+    if (this->_col == 1) {
+      return (*this)(0, 0);
+    }
+
+    if (this->_col == 2) {
+      return (*this)(0, 0) * (*this)(1, 1) - (*this)(1, 0) * (*this)(0, 1);
+    }
+
+    T r = T(0);
+    Matrix<T> tmp = Matrix<T>(this->_row - 1, this->_col - 1);
+
+    for (std::size_t p = 0; p < this->_col; p += 1) {
+      std::size_t h = 0, k = 0;
+      for (std::size_t i = 1; i < this->_col; i++) {
+        for (std::size_t j = 0; j < this->_col; j++) {
+          if (j == p) {
+            continue;
+          }
+
+          tmp(h, k) = (*this)(i, j);
+          k += 1;
+          if (k == this->_col - 1) {
+            h += 1;
+            k = 0;
+          }
+        }
+      }
+
+      r += (*this)(0, p) * std::pow(-1, p) * tmp.determinant();
+    }
+
     return r;
   }
 
