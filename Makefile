@@ -6,7 +6,7 @@ SRC     = src/main.cpp
 
 all: $(NAME)
 
-$(NAME):
+$(NAME): $(SRC) $(wildcard inc/*.hpp)
 	$(CXX) $(CXXFLAGS) $(SRC) -o $(NAME)
 
 clean:

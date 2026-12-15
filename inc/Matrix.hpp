@@ -126,10 +126,10 @@ public:
     }
 
     std::vector<T> r;
-    for (std::size_t x = 0; x < this->rows(); x += 1) {
+    for (std::size_t row = 0; row < this->rows(); row += 1) {
       T tmp = T(0);
-      for (std::size_t y = 0; y < this->cols(); y += 1) {
-        tmp = std::fma((*this)(y, x), v[y], tmp);
+      for (std::size_t col = 0; col < this->cols(); col += 1) {
+        tmp = std::fma((*this)(row, col), v[col], tmp);
       }
 
       r.push_back(tmp);
@@ -227,27 +227,30 @@ public:
     return r;
   }
 
-  Matrix<T> row_echelon(void) {
+  // Tolerance under which a value is treated as zero during elimination.
+  static constexpr T epsilon = T(1e-6);
+
+  // Reduced row-echelon form, Gauss-Jordan elimination with partial pivoting.
+  // Time O(n^3), space O(n^2).
+  Matrix<T> row_echelon(void) const {
     Matrix<T> r = *this;
     std::size_t pivot_row = 0;
 
     for (std::size_t col = 0; col < r.cols() && pivot_row < r.rows();
          col += 1) {
-      std::size_t s = pivot_row;
-
-      while (s < r.rows() && r(s, col) == 0) {
-        s += 1;
+      // Partial pivoting: pick the row with the largest absolute value.
+      std::size_t best = pivot_row;
+      for (std::size_t y = pivot_row + 1; y < r.rows(); y += 1) {
+        if (ft_abs(r(y, col)) > ft_abs(r(best, col))) {
+          best = y;
+        }
       }
 
-      if (s == r.rows()) {
+      if (ft_abs(r(best, col)) < epsilon) {
         continue;
       }
 
-      if (s != pivot_row) {
-        for (std::size_t x = 0; x < r.cols(); x += 1) {
-          std::swap(r(pivot_row, x), r(s, x));
-        }
-      }
+      r.swap_rows(pivot_row, best);
 
       T d = r(pivot_row, col);
       for (std::size_t x = 0; x < r.cols(); x += 1) {
@@ -261,17 +264,27 @@ public:
 
         T m = r(y, col);
         for (std::size_t x = 0; x < r.cols(); x += 1) {
-          r(y, x) -= r(pivot_row, x) * m;
+          r(y, x) = std::fma(-m, r(pivot_row, x), r(y, x));
         }
       }
 
       pivot_row += 1;
     }
+
+    // Clean rounding noise and negative zeros.
+    for (auto &val : r._m) {
+      if (ft_abs(val) < epsilon) {
+        val = T(0);
+      }
+    }
+
     return r;
   }
 
-  T determinant(void) {
-    if (this->size() == 0) {
+  // Determinant via Gaussian elimination with partial pivoting.
+  // Time O(n^3), space O(n^2).
+  T determinant(void) const {
+    if (this->empty()) {
       throw std::invalid_argument("Matrix is empty");
     }
 
@@ -279,41 +292,52 @@ public:
       throw std::invalid_argument("Matrix is not a square");
     }
 
-    if (this->_col == 1) {
-      return (*this)(0, 0);
-    }
+    Matrix<T> r = *this;
+    const std::size_t n = r.rows();
+    T det = T(1);
 
-    if (this->_col == 2) {
-      return (*this)(0, 0) * (*this)(1, 1) - (*this)(1, 0) * (*this)(0, 1);
-    }
-
-    T r = T(0);
-    Matrix<T> tmp = Matrix<T>(this->_row - 1, this->_col - 1);
-
-    for (std::size_t p = 0; p < this->_col; p += 1) {
-      std::size_t h = 0, k = 0;
-      for (std::size_t i = 1; i < this->_col; i++) {
-        for (std::size_t j = 0; j < this->_col; j++) {
-          if (j == p) {
-            continue;
-          }
-
-          tmp(h, k) = (*this)(i, j);
-          k += 1;
-          if (k == this->_col - 1) {
-            h += 1;
-            k = 0;
-          }
+    for (std::size_t col = 0; col < n; col += 1) {
+      std::size_t best = col;
+      for (std::size_t y = col + 1; y < n; y += 1) {
+        if (ft_abs(r(y, col)) > ft_abs(r(best, col))) {
+          best = y;
         }
       }
 
-      r += (*this)(0, p) * std::pow(-1, p) * tmp.determinant();
+      if (ft_abs(r(best, col)) < epsilon) {
+        return T(0);
+      }
+
+      if (best != col) {
+        r.swap_rows(col, best);
+        det = -det; // Each row swap flips the sign.
+      }
+
+      T pivot = r(col, col);
+      det *= pivot;
+
+      for (std::size_t y = col + 1; y < n; y += 1) {
+        T factor = r(y, col) / pivot;
+        for (std::size_t x = col; x < n; x += 1) {
+          r(y, x) = std::fma(-factor, r(col, x), r(y, x));
+        }
+      }
     }
 
-    return r;
+    return det;
   }
 
+  bool is_square(void) const { return _row == _col; }
+
 private:
+  void swap_rows(std::size_t a, std::size_t b) {
+    if (a == b) {
+      return;
+    }
+    for (std::size_t x = 0; x < _col; x += 1) {
+      std::swap((*this)(a, x), (*this)(b, x));
+    }
+  }
   std::size_t _col;
   std::size_t _row;
   std::vector<T> _m;

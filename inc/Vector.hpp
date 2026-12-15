@@ -1,5 +1,7 @@
 #pragma once
 
+#include "ft_cmath.hpp"
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdlib>
@@ -104,17 +106,29 @@ public:
 
   static Vector<T> linear_combination(const std::initializer_list<Vector<T>> &u,
                                       const std::initializer_list<T> coefs) {
-    return std::vector<Vector<T>>(u.begin(), u.end()),
-           std::vector<T>(coefs.begin(), coefs.end());
+    return linear_combination(std::vector<Vector<T>>(u.begin(), u.end()),
+                              std::vector<T>(coefs.begin(), coefs.end()));
   }
 
   static Vector<T> linear_combination(const std::vector<Vector<T>> &u,
                                       const std::vector<T> &coefs) {
-    Vector<T> result;
+    if (u.empty()) {
+      throw std::invalid_argument("No vectors given");
+    }
+    if (u.size() != coefs.size()) {
+      throw std::invalid_argument("Vectors and coefficients count differ");
+    }
+
+    const std::size_t dim = u[0].size();
+    Vector<T> result(std::vector<T>(dim, T(0)));
     for (std::size_t i = 0; i < u.size(); i += 1) {
-      auto tmp = u[i];
-      tmp *= coefs[i];
-      result += tmp;
+      if (u[i].size() != dim) {
+        throw std::invalid_argument("Size of Vector is not equal");
+      }
+
+      for (std::size_t j = 0; j < dim; j += 1) {
+        result[j] = std::fma(u[i][j], coefs[i], result[j]);
+      }
     }
 
     return result;
@@ -141,7 +155,7 @@ public:
 
     T result = T(0);
     for (const auto &it : this->_v) {
-      result += std::abs(it);
+      result += ft_abs(it);
     }
 
     return result;
@@ -165,7 +179,7 @@ public:
 
     T result = T(0);
     for (const auto &it : this->_v) {
-      result = std::max(result, std::abs(it));
+      result = std::max(result, ft_abs(it));
     }
 
     return result;
