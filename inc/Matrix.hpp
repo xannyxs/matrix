@@ -262,9 +262,11 @@ public:
           continue;
         }
 
+        // Plain arithmetic: ex10 (and ex13, which reuses this) allow no math
+        // functions, not even fma.
         T m = r(y, col);
         for (std::size_t x = 0; x < r.cols(); x += 1) {
-          r(y, x) = std::fma(-m, r(pivot_row, x), r(y, x));
+          r(y, x) -= m * r(pivot_row, x);
         }
       }
 
@@ -325,6 +327,92 @@ public:
     }
 
     return det;
+  }
+
+  // Inverse via Gauss-Jordan elimination on [A | I] with partial pivoting:
+  // reducing A to I turns I into A^-1. Throws if A is singular.
+  // Time O(n^3), space O(n^2).
+  Matrix<T> inverse(void) const {
+    if (this->empty()) {
+      throw std::invalid_argument("Matrix is empty");
+    }
+
+    if (this->_col != this->_row) {
+      throw std::invalid_argument("Matrix is not a square");
+    }
+
+    const std::size_t n = this->_row;
+    Matrix<T> a = *this;
+    Matrix<T> inv = Matrix<T>::identity(n);
+
+    for (std::size_t col = 0; col < n; col += 1) {
+      std::size_t best = col;
+      for (std::size_t y = col + 1; y < n; y += 1) {
+        if (ft_abs(a(y, col)) > ft_abs(a(best, col))) {
+          best = y;
+        }
+      }
+
+      if (ft_abs(a(best, col)) < epsilon) {
+        throw std::domain_error("Matrix is singular, it has no inverse");
+      }
+
+      a.swap_rows(col, best);
+      inv.swap_rows(col, best);
+
+      T pivot = a(col, col);
+      for (std::size_t x = 0; x < n; x += 1) {
+        a(col, x) /= pivot;
+        inv(col, x) /= pivot;
+      }
+
+      for (std::size_t y = 0; y < n; y += 1) {
+        if (y == col) {
+          continue;
+        }
+
+        T factor = a(y, col);
+        for (std::size_t x = 0; x < n; x += 1) {
+          a(y, x) = std::fma(-factor, a(col, x), a(y, x));
+          inv(y, x) = std::fma(-factor, inv(col, x), inv(y, x));
+        }
+      }
+    }
+
+    for (auto &val : inv._m) {
+      if (ft_abs(val) < epsilon) {
+        val = T(0);
+      }
+    }
+
+    return inv;
+  }
+
+  // Rank = number of non-zero rows in the row echelon form, i.e. the number
+  // of linearly independent rows/columns (the dimension of the image).
+  // Time O(n^3) (dominated by row_echelon).
+  std::size_t rank(void) const {
+    Matrix<T> r = this->row_echelon();
+    std::size_t count = 0;
+
+    for (std::size_t y = 0; y < r.rows(); y += 1) {
+      for (std::size_t x = 0; x < r.cols(); x += 1) {
+        if (r(y, x) != T(0)) {
+          count += 1;
+          break;
+        }
+      }
+    }
+
+    return count;
+  }
+
+  static Matrix<T> identity(std::size_t n) {
+    Matrix<T> id(n, n);
+    for (std::size_t i = 0; i < n; i += 1) {
+      id(i, i) = T(1);
+    }
+    return id;
   }
 
   bool is_square(void) const { return _row == _col; }

@@ -695,6 +695,71 @@ void runEx11(void) {
   }
 }
 
+static Matrix<float> readMatrix(void) {
+  std::size_t rows, cols;
+  std::cin >> rows >> cols;
+  std::vector<std::vector<float>> mvals(rows, std::vector<float>(cols));
+  for (auto &row : mvals)
+    for (auto &x : row)
+      std::cin >> x;
+  return Matrix<float>(mvals);
+}
+
+void runEx12(void) {
+  if (g_test) {
+    Matrix<float> m = readMatrix();
+    try {
+      std::string raw = m.inverse().toRaw();
+      std::cout << "inverse:" << raw << "\n";
+    } catch (const std::domain_error &) {
+      std::cout << "singular:true\n";
+    }
+    return;
+  }
+
+  printTitle("Exercise 12 - Inverse");
+  std::cout << std::endl;
+  std::cout << BOLD << "── Matrices ─────────────────────────────" << RESET
+            << std::endl;
+  const Matrix<float> cases[] = {
+      {{1., 0., 0.}, {0., 1., 0.}, {0., 0., 1.}},
+      {{2., 0., 0.}, {0., 2., 0.}, {0., 0., 2.}},
+      {{8., 5., -2.}, {4., 7., 20.}, {7., 6., 1.}},
+      {{1., 2.}, {2., 4.}}, // singular
+  };
+  for (const auto &u : cases) {
+    std::cout << ORANGE << u << RESET;
+    try {
+      std::cout << GREEN << u.inverse() << RESET << std::endl;
+    } catch (const std::domain_error &e) {
+      std::cout << GREEN << "error: " << e.what() << RESET << std::endl
+                << std::endl;
+    }
+  }
+}
+
+void runEx13(void) {
+  if (g_test) {
+    std::cout << "rank:" << readMatrix().rank() << "\n";
+    return;
+  }
+
+  printTitle("Exercise 13 - Rank");
+  std::cout << std::endl;
+  std::cout << BOLD << "── Matrices ─────────────────────────────" << RESET
+            << std::endl;
+  const Matrix<float> cases[] = {
+      {{1., 0., 0.}, {0., 1., 0.}, {0., 0., 1.}},
+      {{1., 2., 0., 0.}, {2., 4., 0., 0.}, {-1., 2., 1., 1.}},
+      {{8., 5., -2.}, {4., 7., 20.}, {7., 6., 1.}, {21., 18., 7.}},
+  };
+  for (const auto &u : cases) {
+    std::cout << ORANGE << u << RESET;
+    std::cout << GREEN << "rank = " << u.rank() << RESET << std::endl
+              << std::endl;
+  }
+}
+
 int main(int argc, char *argv[]) {
   if (argc < 2) {
     std::cout << "Usage: ./matrix <exercise>" << std::endl;
@@ -708,6 +773,7 @@ int main(int argc, char *argv[]) {
       {"ex03", runEx03}, {"ex04", runEx04}, {"ex05", runEx05},
       {"ex06", runEx06}, {"ex07", runEx07}, {"ex08", runEx08},
       {"ex09", runEx09}, {"ex10", runEx10}, {"ex11", runEx11},
+      {"ex12", runEx12}, {"ex13", runEx13},
       {"", nullptr},
   };
 

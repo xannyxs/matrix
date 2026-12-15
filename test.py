@@ -415,6 +415,53 @@ def test_ex11(verbose):
         check("determinant", cpp["determinant"], expected, verbose)
 
 
+EX12_INVERSE_CASES = [
+    {"u": [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]},
+    {"u": [[2.0, 0.0, 0.0], [0.0, 2.0, 0.0], [0.0, 0.0, 2.0]]},
+    {"u": [[8.0, 5.0, -2.0], [4.0, 7.0, 20.0], [7.0, 6.0, 1.0]]},
+    {"u": [[0.0, 1.0], [1.0, 0.0]]},  # needs a row swap
+    {"u": [[2.0, 7.0, 1.0, 8.0], [2.0, 8.0, 1.0, 8.0], [2.0, 8.0, 4.0, 5.0], [9.0, 0.0, 4.0, 5.0]]},
+    {"u": [[1.0, 2.0], [2.0, 4.0]]},  # singular
+    {"u": [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]]},  # singular
+]
+
+
+def test_ex12(verbose):
+    print("\n=== Exercise 12 - Inverse ===")
+    for i, case in enumerate(EX12_INVERSE_CASES):
+        u = np.array(case["u"])
+        rows, cols = u.shape
+        stdin = f"{rows} {cols} {' '.join(map(str, u.flatten()))}"
+        cpp = run_cpp("ex12", stdin)
+        print(f"\n  Case {i + 1}: u={u.tolist()}")
+        singular = abs(np.linalg.det(u)) < 1e-9
+        if singular:
+            check("singular", "singular" in cpp, True, verbose)
+        else:
+            check("inverse", cpp["inverse"], np.linalg.inv(u), verbose)
+
+
+EX13_RANK_CASES = [
+    {"u": [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]},
+    {"u": [[1.0, 2.0, 0.0, 0.0], [2.0, 4.0, 0.0, 0.0], [-1.0, 2.0, 1.0, 1.0]]},
+    {"u": [[8.0, 5.0, -2.0], [4.0, 7.0, 20.0], [7.0, 6.0, 1.0], [21.0, 18.0, 7.0]]},
+    {"u": [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]]},
+    {"u": [[0.0, 0.0], [0.0, 0.0]]},
+    {"u": [[1.0, 2.0, 3.0, 4.0]]},
+]
+
+
+def test_ex13(verbose):
+    print("\n=== Exercise 13 - Rank ===")
+    for i, case in enumerate(EX13_RANK_CASES):
+        u = np.array(case["u"])
+        rows, cols = u.shape
+        stdin = f"{rows} {cols} {' '.join(map(str, u.flatten()))}"
+        cpp = run_cpp("ex13", stdin)
+        print(f"\n  Case {i + 1}: u={u.tolist()}")
+        check("rank", cpp["rank"], np.linalg.matrix_rank(u), verbose)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("-v", "--verbose", action="store_true", help="Show values")
@@ -445,3 +492,7 @@ if __name__ == "__main__":
         test_ex10(args.verbose)
     if "ex11" in args.ex:
         test_ex11(args.verbose)
+    if "ex12" in args.ex:
+        test_ex12(args.verbose)
+    if "ex13" in args.ex:
+        test_ex13(args.verbose)
