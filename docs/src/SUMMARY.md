@@ -1,5 +1,7 @@
 # Summary
 
+[How this project works](./introduction.md)
+
 - [Exercise 00 - Add, Subtract and Scale](./ex00.md)
 - [Exercise 01 - Linear combination](./ex01.md)
 - [Exercise 02 - Linear interpolation](./ex02.md)
